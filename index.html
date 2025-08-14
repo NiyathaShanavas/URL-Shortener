@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Short — Pastel URL Shortener</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>✨ Short — URL Shortener</h1>
+      <p class="subtitle">Tiny links with a soft pastel touch.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="messages">
+            {% for category, message in messages %}
+              <div class="msg {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="form">
+        <label>Long URL</label>
+        <input name="long_url" type="text" placeholder="https://example.com/very/long/link" required>
+
+        <div class="row">
+          <div class="col">
+            <label>Custom code (optional)</label>
+            <input name="custom_code" type="text" placeholder="e.g. my-link">
+            <small>3–20 chars: letters, numbers, <code>-</code> or <code>_</code></small>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Create short link</button>
+      </form>
+
+      {% if short_url %}
+      <div class="result">
+        <p class="label">Your short link</p>
+
+        <div class="result-row">
+          <input id="shortLink" type="text" value="{{ short_url }}" readonly>
+          <button class="btn secondary" onclick="copyLink()">Copy</button>
+        </div>
+
+        {% if qr_path %}
+          <div class="qr">
+            <img src="{{ qr_path }}" alt="QR code for {{ short_url }}">
+            <div class="qr-caption">Scan to open</div>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if recent and recent|length > 0 %}
+      <div class="recent">
+        <h2>Recent links</h2>
+        <div class="table">
+          <div class="thead">
+            <div>Short</div>
+            <div>Destination</div>
+            <div>Clicks</div>
+          </div>
+          {% for r in recent %}
+            <div class="trow">
+              <div>
+                <a href="{{ request.host_url.rstrip('/') }}/{{ r['short_code'] }}" target="_blank">
+                  /{{ r['short_code'] }}
+                </a>
+              </div>
+              <div class="truncate" title="{{ r['long_url'] }}">{{ r['long_url'] }}</div>
+              <div>{{ r['clicks'] }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <footer>
+      <span>Made with 💜 Pastels</span>
+    </footer>
+  </div>
+
+  <script>
+    async function copyLink() {
+      const el = document.getElementById('shortLink');
+      try {
+        await navigator.clipboard.writeText(el.value);
+        alert('Short link copied!');
+      } catch (e) {
+        el.select();
+        document.execCommand('copy');
+        alert('Copied (fallback)!');
+      }
+    }
+  </script>
+</body>
+</html>
